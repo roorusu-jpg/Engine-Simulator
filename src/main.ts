@@ -76,8 +76,62 @@ function wire(){
  if(importButton&&file)importButton.onclick=()=>file.click();
  if(file)file.onchange=async()=>{const picked=file.files?.[0];if(!picked)return;try{const data=JSON.parse(await picked.text());const incoming=data.engine||data;if(!incoming.name||!incoming.layout||!Number.isFinite(Number(incoming.displacement))||!Number.isFinite(Number(incoming.redline)))throw new Error('invalid');engine=normalizeEngine({...engine,...incoming});active='engine';shell();renderPage();}catch{msg('JSON形式を確認してください。エンジンデータを読み込めませんでした。');}finally{file.value='';}};
 }function download(name:string,data:string){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
-function initCarScene(){const host=document.getElementById('car-scene');if(!host)return;const scene=new THREE.Scene();scene.background=new THREE.Color('#101923');const camera=new THREE.PerspectiveCamera(35,host.clientWidth/host.clientHeight||1,.1,100);camera.position.set(5,3,7);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xbfdcff,0x25303c,2));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(4,8,5);scene.add(light);
-const car=new THREE.Group();const bodyMat=new THREE.MeshStandardMaterial({color:'#c62e39',metalness:.7,roughness:.28});const glass=new THREE.MeshStandardMaterial({color:'#172c3b',metalness:.5,roughness:.16});const dark=new THREE.MeshStandardMaterial({color:'#11151a',metalness:.25,roughness:.65});const body=new THREE.Mesh(new THREE.BoxGeometry(3.8,.65,1.65),bodyMat);body.position.y=.75;car.add(body);const hood=new THREE.Mesh(new THREE.BoxGeometry(1.1,.28,1.62),bodyMat);hood.position.set(1.35,.92,0);car.add(hood);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.75,.72,1.38),glass);cabin.position.set(-.25,1.35,0);car.add(cabin);const roof=new THREE.Mesh(new THREE.BoxGeometry(.95,.12,1.3),bodyMat);roof.position.set(-.25,1.74,0);car.add(roof);for(const x of [-1.25,1.25])for(const z of [-.88,.88]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.24,24),dark);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.47,z);car.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.25,16),new THREE.MeshStandardMaterial({color:'#9ba7b1',metalness:.8,roughness:.25}));hub.rotation.x=Math.PI/2;hub.position.set(x,.47,z*1.01);car.add(hub);}scene.add(car);const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#18232e',roughness:.85}));floor.rotation.x=-Math.PI/2;floor.position.y=.02;scene.add(floor);let down=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>down=false);renderer.domElement.addEventListener('pointermove',e=>{if(down){car.rotation.y+=(e.clientX-lastX)*.009;lastX=e.clientX}});renderer.domElement.addEventListener('wheel',e=>{camera.position.multiplyScalar(e.deltaY>0?1.08:.92);camera.position.clampLength(4,14)});let frame=0;const animate=()=>{if(!host.isConnected){renderer.dispose();return;}frame=requestAnimationFrame(animate);if(!down)car.rotation.y+=.002;renderer.render(scene,camera)};animate();const resize=()=>{if(!host.isConnected)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};new ResizeObserver(resize).observe(host);}
+function initCarScene(){
+ const host=document.getElementById('car-scene');if(!host)return;
+ host.innerHTML='';
+ host.style.position='relative';host.style.width='100%';host.style.minWidth='0';host.style.overflow='hidden';
+ const scene=new THREE.Scene();scene.background=new THREE.Color('#101923');
+ const camera=new THREE.PerspectiveCamera(35,1,.1,100);
+ camera.position.set(5,3.2,7);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.domElement.style.display='block';renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.maxWidth='100%';
+ host.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xbfdcff,0x25303c,2));
+ const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(4,8,5);scene.add(light);
+ const car=new THREE.Group();
+ const bodyMat=new THREE.MeshStandardMaterial({color:'#c62e39',metalness:.7,roughness:.28});
+ const glass=new THREE.MeshStandardMaterial({color:'#172c3b',metalness:.5,roughness:.16});
+ const dark=new THREE.MeshStandardMaterial({color:'#11151a',metalness:.25,roughness:.65});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(3.8,.65,1.65),bodyMat);body.position.y=.75;car.add(body);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.1,.28,1.62),bodyMat);hood.position.set(1.35,.92,0);car.add(hood);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.75,.72,1.38),glass);cabin.position.set(-.25,1.35,0);car.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(.95,.12,1.3),bodyMat);roof.position.set(-.25,1.74,0);car.add(roof);
+ for(const x of [-1.25,1.25])for(const z of [-.88,.88]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.24,24),dark);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.47,z);car.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.25,16),new THREE.MeshStandardMaterial({color:'#9ba7b1',metalness:.8,roughness:.25}));hub.rotation.x=Math.PI/2;hub.position.set(x,.47,z*1.01);car.add(hub);
+ }
+ const bounds=new THREE.Box3().setFromObject(car);const center=bounds.getCenter(new THREE.Vector3());car.position.sub(center);scene.add(car);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#18232e',roughness:.85}));floor.rotation.x=-Math.PI/2;floor.position.y=-center.y+.02;scene.add(floor);
+ const targetY=0;
+ camera.lookAt(0,targetY,0);
+ let down=false,lastX=0;
+ const pointerDown=(e:PointerEvent)=>{down=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);};
+ const pointerUp=()=>{down=false;};
+ renderer.domElement.addEventListener('pointerdown',pointerDown);
+ renderer.domElement.addEventListener('pointerup',pointerUp);
+ renderer.domElement.addEventListener('pointercancel',pointerUp);
+ renderer.domElement.addEventListener('pointermove',e=>{if(down){car.rotation.y+=(e.clientX-lastX)*.009;lastX=e.clientX;}});
+ renderer.domElement.addEventListener('wheel',e=>{camera.position.multiplyScalar(e.deltaY>0?1.08:.92);camera.position.clampLength(4,14);},{passive:true});
+ const resize=()=>{
+  if(!host.isConnected)return;
+  const width=Math.max(1,Math.floor(host.getBoundingClientRect().width));
+  const height=Math.max(1,Math.floor(host.getBoundingClientRect().height));
+  camera.aspect=width/height;camera.updateProjectionMatrix();
+  renderer.setSize(width,height,false);
+  renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
+ };
+ const observer=new ResizeObserver(resize);observer.observe(host);
+ requestAnimationFrame(resize);
+ let frame=0;
+ const animate=()=>{
+  if(!host.isConnected){cancelAnimationFrame(frame);observer.disconnect();renderer.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(x=>x.dispose());else m.dispose();}});return;}
+  frame=requestAnimationFrame(animate);if(!down)car.rotation.y+=.002;renderer.render(scene,camera);
+ };
+ resize();animate();
+}
 function initEngineScene(){
  const host=document.getElementById('engine-scene');if(!host)return;
  const scene=new THREE.Scene();scene.background=new THREE.Color('#0c1520');
