@@ -1,24 +1,36 @@
 # Engine Simulator
 
-A realistic browser-based engine and vehicle simulation game.
+エンジンの設計・改造・車両への搭載・走行テストを目指す、ブラウザ向けシミュレーターです。
 
-## Development
+## 技術構成
+
 - Vite + TypeScript
-- Three.js for the interactive 3D vehicle preview
-- Browser local storage for prototype saves
+- Three.js による3Dプレビュー
+- ブラウザ内保存（localStorage）
+- PC / タブレット / スマートフォン向けレスポンシブUI
+
+## 開発
 
 ```bash
 npm install
 npm run dev
 npm run build
+npm run preview
 ```
 
-## Current prototype
-- Responsive Japanese dashboard and navigation
-- Procedural 3D concept coupe preview (drag to rotate, wheel to zoom)
-- Basic engine specification editor
-- Approximate game-balance power and torque estimates
-- Engine JSON export
-- One local browser save slot
+## 現在の実装
 
-Performance estimates are simplified gameplay values, not real engineering validation. Audio is intentionally deferred to a later phase.
+- 日本語ダッシュボードと各機能ページ
+- ドラッグ回転・ズーム対応の3Dコンセプト車両
+- エンジン基本仕様の編集（形式、気筒数、排気量、圧縮比、回転上限、過給方式、燃料）
+- ゲーム内向けの簡易出力・トルク推定
+- 5つのブラウザ内セーブスロット
+- エンジン仕様のJSON書き出し・読み込み
+
+## 今後の開発
+
+3Dエンジン表示、部品カタログ、冷却・排気・ECU設定、車両へのエンジン搭載、走行テスト、比較機能などを段階的に追加します。サウンド機能は後の段階で実装します。
+
+## 注意
+
+性能値はゲーム用の簡易推定値であり、実機の性能保証や実際のエンジン設計・製造に使える工学計算ではありません。セーブデータはブラウザ内に保存されるため、ブラウザデータの消去や端末変更で失われる場合があります。重要なエンジン仕様はJSONでバックアップしてください。
