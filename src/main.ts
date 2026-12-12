@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import './style.css';
 
 type Engine = { name:string; layout:string; cylinders:number; displacement:number; compression:number; redline:number; induction:string; fuel:string };
-const defaults:Engine={name:'Street Spec 2.0T',layout:'直列4気筒',cylinders:4,displacement:1998,compression:10.0,redline:7000,induction:'シングルターボ',fuel:'ハイオク'};
+const defaults:Engine={name:'Street Spec 2.0T',layout:'直列',cylinders:4,displacement:1998,compression:10.0,redline:7000,induction:'シングルターボ',fuel:'ハイオク'};
 let engine:Engine={...defaults};
 let active='home';
 const app=document.querySelector<HTMLDivElement>('#app')!;
